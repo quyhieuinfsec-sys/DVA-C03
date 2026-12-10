@@ -979,7 +979,20 @@
       .menu-btn { display: inline-flex; }
       .topbar { height: 54px; padding: 0 10px; gap: 6px; }
       .topbar-hint { display: none; }
-      .brand span:last-child { display: none; }
+      .topbar-left { flex: 1 1 auto; min-width: 0; gap: 6px; }
+      .brand { flex: 1 1 auto; min-width: 0; gap: 6px; }
+      .brand > span:last-of-type { display: none; }
+      .mobile-current-topic {
+        display: block;
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       .layout { padding-top: 54px; }
 
       .sidebar {
@@ -996,8 +1009,8 @@
         display: block;
       }
 
-      .topbar-right { flex: 1; justify-content: flex-end; gap: 6px; }
-      .search-wrap { flex: 1; max-width: 210px; width: auto; }
+      .topbar-right { flex: 0 0 auto; justify-content: flex-end; gap: 5px; }
+      .search-wrap { width: 112px; max-width: 34vw; flex: 0 1 auto; }
       .search-input { height: 34px; font-size: 13px; padding: 5px 8px 5px 28px; }
       .search-results {
         position: fixed; top: 56px; left: 8px; right: 8px; width: auto; max-height: 62vh;
@@ -1181,6 +1194,88 @@
       .code-anatomy { display: block !important; max-height: none; overflow: visible; margin-top: 10px; }
       .code-split pre { max-height: none; overflow: visible; white-space: pre-wrap; }
     }
+  
+    /* ===== CONFIRM RESET MODAL ===== */
+    .confirm-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .confirm-modal-backdrop.open {
+      display: flex;
+      animation: popFade 0.15s ease-out;
+    }
+    .confirm-modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 18px 20px;
+    }
+    .confirm-modal-title {
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 800;
+      color: var(--red);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .confirm-modal-desc {
+      font-size: calc(13.8px * var(--font-scale));
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+    .confirm-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .confirm-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: calc(13px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+    .confirm-btn:hover {
+      background: var(--border);
+    }
+    .confirm-btn.danger {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+    .confirm-btn.danger:hover {
+      filter: brightness(0.92);
+    }
+    .sidebar-reset-wrap {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .sidebar-reset-wrap .reset-progress-btn {
+      margin-top: 0;
+    }
+
+    /* ===== MOBILE HEADER CURRENT TOPIC ===== */
+    .mobile-current-topic {
+      display: none;
+    }
+
   </style>
 </head>
 <body>
@@ -1189,6 +1284,7 @@
       <button type="button" class="menu-btn" id="menuBtn" onclick="toggleSidebar()" title="Mục lục" aria-label="Mở mục lục" aria-expanded="false">☰</button>
       <div class="brand">
         <span class="brand-badge">DVA-C03</span>
+        <span id="mobileCurrentTopic" class="mobile-current-topic" title="Đang đọc">0. Nhập môn DVA-C03</span>
         <span>Giáo Trình Tự Học Từ Con Số 0</span>
       </div>
     </div>
@@ -1224,7 +1320,6 @@
           <span id="progressText">0.0 / 5 (0%)</span>
         </div>
         <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-        <button type="button" class="reset-progress-btn" id="resetProgressBtn">🗑️ Xóa tiến độ</button>
       </div>
 
       <div class="side-group">
@@ -1263,6 +1358,9 @@
       <div class="side-group">
         <div class="side-title">Domain 4: Troubleshooting &amp; Opt (20%)</div>
         <a class="side-link" href="#ch17" data-ch="ch17"><span>17. CloudWatch, ADOT/X-Ray, Trail &amp; Perf</span></a>
+      </div>
+      <div class="sidebar-reset-wrap">
+        <button type="button" class="reset-progress-btn" id="resetProgressBtn">🗑️ Xóa tiến độ</button>
       </div>
       <div class="sidebar-mobile-foot">
         <button type="button" class="sidebar-close-btn" onclick="closeSidebar()">✕ Đóng mục lục</button>
@@ -3340,6 +3438,18 @@ my-extension.zip
     </main>
   </div>
 
+  <!-- Confirm Reset Progress Modal -->
+  <div id="resetConfirmModal" class="confirm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle" aria-hidden="true">
+    <div class="confirm-modal">
+      <div id="resetModalTitle" class="confirm-modal-title">⚠️ Xác nhận xóa tiến độ</div>
+      <p class="confirm-modal-desc">Bạn có chắc muốn xóa toàn bộ tiến độ học tập đã lưu? Mọi mức độ thuộc (0–5) của tất cả các chương sẽ được đặt lại về 0.</p>
+      <div class="confirm-modal-actions">
+        <button type="button" id="resetCancelBtn" class="confirm-btn">Hủy</button>
+        <button type="button" id="resetConfirmBtn" class="confirm-btn danger">Xóa tiến độ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Glossary Popover -->
   <div id="termPopover" class="term-popover" role="dialog" aria-hidden="true"></div>
 
@@ -3687,10 +3797,23 @@ my-extension.zip
 
     
 
-    // Active Sidebar Highlight on Scroll
+    // Active Sidebar Highlight & Mobile Header Topic on Scroll
     const chapters = document.querySelectorAll(".chapter");
     const sideLinks = document.querySelectorAll(".side-link");
-    window.addEventListener("scroll", () => {
+    const mobileTopicEl = document.getElementById("mobileCurrentTopic");
+    const topicAnchors = [];
+    chapters.forEach(ch => {
+      const chLabel = ch.getAttribute("data-title") || ch.id;
+      topicAnchors.push({ el: ch, label: chLabel, chId: ch.id });
+      ch.querySelectorAll("h3").forEach(h3 => {
+        const txt = h3.textContent.trim();
+        if (txt) {
+          topicAnchors.push({ el: h3, label: txt, chId: ch.id });
+        }
+      });
+    });
+
+    function updateActiveReadingState() {
       let current = "ch0";
       chapters.forEach(ch => {
         if (window.scrollY >= ch.offsetTop - 130) current = ch.id;
@@ -3698,7 +3821,27 @@ my-extension.zip
       sideLinks.forEach(a => {
         a.classList.toggle("active", a.getAttribute("data-ch") === current);
       });
-    }, { passive: true });
+
+      if (mobileTopicEl && topicAnchors.length) {
+        const threshold = 110;
+        let activeLabel = topicAnchors[0].label;
+        for (let i = 0; i < topicAnchors.length; i++) {
+          const rect = topicAnchors[i].el.getBoundingClientRect();
+          if (rect.top <= threshold) {
+            activeLabel = topicAnchors[i].label;
+          } else {
+            break;
+          }
+        }
+        if (mobileTopicEl.textContent !== activeLabel) {
+          mobileTopicEl.textContent = activeLabel;
+          mobileTopicEl.title = activeLabel;
+        }
+      }
+    }
+
+    window.addEventListener("scroll", updateActiveReadingState, { passive: true });
+    updateActiveReadingState();
 
     // ===== INSTANT FULL-TEXT SEARCH =====
     const searchInput = document.getElementById("searchInput");
@@ -4291,39 +4434,59 @@ my-extension.zip
       });
 
       const resetBtn = document.getElementById("resetProgressBtn");
-      if (resetBtn) {
-        let confirmTimer = null;
-        resetBtn.addEventListener("click", () => {
-          if (!resetBtn.classList.contains("confirming")) {
-            resetBtn.classList.add("confirming");
-            resetBtn.textContent = "⚠️ Bấm lại để xác nhận xóa";
-            clearTimeout(confirmTimer);
-            confirmTimer = setTimeout(() => {
-              resetBtn.classList.remove("confirming");
-              resetBtn.textContent = "🗑️ Xóa tiến độ";
-            }, 3500);
-            return;
+      const resetModal = document.getElementById("resetConfirmModal");
+      const resetCancelBtn = document.getElementById("resetCancelBtn");
+      const resetConfirmBtn = document.getElementById("resetConfirmBtn");
+
+      function openResetModal() {
+        if (!resetModal) return;
+        resetModal.classList.add("open");
+        resetModal.setAttribute("aria-hidden", "false");
+        if (resetCancelBtn) resetCancelBtn.focus();
+      }
+      function closeResetModal() {
+        if (!resetModal) return;
+        resetModal.classList.remove("open");
+        resetModal.setAttribute("aria-hidden", "true");
+      }
+      function performResetProgress() {
+        savedLevels = {};
+        try {
+          localStorage.removeItem("dva_mastery_v1");
+          localStorage.removeItem("dva_done_v2");
+          localStorage.removeItem("dva_sec_notes_v1");
+        } catch (e) {}
+        document.querySelectorAll(".mastery-bar").forEach(bar => {
+          const slider = bar.querySelector(".mastery-slider");
+          const badge = bar.querySelector(".mastery-badge");
+          if (slider && badge) {
+            slider.value = "0";
+            styleSlider(slider, badge, 0);
           }
-          clearTimeout(confirmTimer);
-          resetBtn.classList.remove("confirming");
-          resetBtn.textContent = "🗑️ Xóa tiến độ";
-          savedLevels = {};
-          try {
-            localStorage.removeItem("dva_mastery_v1");
-            localStorage.removeItem("dva_done_v2");
-            localStorage.removeItem("dva_sec_notes_v1");
-          } catch (e) {}
-          document.querySelectorAll(".mastery-bar").forEach(bar => {
-            const slider = bar.querySelector(".mastery-slider");
-            const badge = bar.querySelector(".mastery-badge");
-            if (slider && badge) {
-              slider.value = "0";
-              styleSlider(slider, badge, 0);
-            }
-          });
-          updateSidebarAndSummary();
+        });
+        updateSidebarAndSummary();
+        closeResetModal();
+        closeSidebar();
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openResetModal();
         });
       }
+      if (resetCancelBtn) resetCancelBtn.addEventListener("click", closeResetModal);
+      if (resetConfirmBtn) resetConfirmBtn.addEventListener("click", performResetProgress);
+      if (resetModal) {
+        resetModal.addEventListener("click", (e) => {
+          if (e.target === resetModal) closeResetModal();
+        });
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && resetModal && resetModal.classList.contains("open")) {
+          closeResetModal();
+        }
+      });
 
       updateSidebarAndSummary();
     })();
